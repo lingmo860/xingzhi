@@ -3,7 +3,7 @@
   "name": "星知 AI",
   "short_name": "星知 AI",
   "lang": "zh-CN",
-  "description": "在星知 AI 的三维星图中探索知识，按领域学习，从知识卡牌开始练习与自测。",
+  "description": "在星知 AI 的三维星图中探索生活和工作里的 AI 用法。翻开知识卡牌，先看成果，再读原理。",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

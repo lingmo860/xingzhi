@@ -3,6 +3,11 @@
   const el=id=>document.getElementById(id);
   const screen=el('loading'),selected=el('localPack'),local=location.protocol==='file:';
   const embedded=el('course-data');
+  // The static build gives this script a release token. Request the matching
+  // course file and schema together, including on the first visit after v1.
+  const src=document.currentScript?.src;
+  const revision=src&&new URL(src).searchParams.get('v');
+  const suffix=revision&&/^[a-f0-9]{20}$/.test(revision)?'?v='+revision:'';
   const choosing=new URLSearchParams(location.search).has('choose');
   function hint(message){
     screen.classList.add('error');
@@ -20,7 +25,7 @@
     catch(e){throw new Error(name+' 的 JSON 语法有误。'+e.message)}
   };
   async function fetchFile(name){
-    const response=await fetch('./data/'+name,{cache:'no-cache',credentials:'same-origin',redirect:'error'});
+    const response=await fetch('./data/'+name+suffix,{cache:'no-cache',credentials:'same-origin',redirect:'error'});
     if(!response.ok)throw new Error(name+' 读取失败，HTTP '+response.status);
     return read(await response.text(),name);
   }

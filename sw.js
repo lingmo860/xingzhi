@@ -1,7 +1,7 @@
 'use strict';
 // The builder refreshes the cache version and allowlist from the actual web files.
 // BEGIN PRECACHE
-const VERSION = 'eae66eea730fec436c33';
+const VERSION = '642bd5314146c30bfe54';
 const FILES = [
   "assets/eclipse-tall.webp",
   "assets/eclipse.webp",
@@ -52,7 +52,8 @@ const index = new URL('index.html', base).href;
 // Only build-owned version tokens may be stored. Never key on visitor input.
 const files = new Map(FILES.map(name => {
   const url = new URL(name, base).href;
-  return [url, /\.(?:js|css)$/.test(name) ? url + '?v=' + VERSION : url];
+  const versioned = /\.(?:js|css)$/.test(name) || name.startsWith('data/');
+  return [url, versioned ? url + '?v=' + VERSION : url];
 }));
 
 self.addEventListener('install', event => {

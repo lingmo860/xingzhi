@@ -72,7 +72,7 @@
  .instruments .launch{margin:0 3px}
  .instruments{gap:1px}
  .wordmark,.signature{font-size:19px}
- #discover{font-size:11px;bottom:max(6.1vh,calc(21px + env(safe-area-inset-bottom)))}
+ #discover{font-size:11px}
  #ambient{width:35px;height:35px;bottom:max(1.8vh,env(safe-area-inset-bottom))}
  .colophon{font-size:9px;min-height:34px;bottom:max(1.8vh,env(safe-area-inset-bottom))}
  .hasFiling #dawnFiling{position:fixed;bottom:2px;left:0;width:100%;text-align:center}
@@ -106,4 +106,8 @@
  .colophon{font-size:9px}
 }
 @media(max-height:510px) and (max-aspect-ratio:1/1){.invitation{top:16%}#closeup{top:66%;width:34vh}}
-@media(max-width:360px){#discover{bottom:max(45px,calc(env(safe-area-inset-bottom) + 40px));padding-inline:7px}.mastActions #begin,.instruments .launch{font-size:12px;padding:0 10px}.wordmark,.signature{font-size:17px}.colophon{font-size:8px}.lookup,.instruments button{width:34px}}
+@media(max-width:600px){
+ #discover{bottom:max(6.1vh,calc(1.8vh + 38px),calc(env(safe-area-inset-bottom) + 40px))}
+ #ambient,.colophon{bottom:max(1.8vh,env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){#discover{padding-inline:7px}.mastActions #begin,.instruments .launch{font-size:12px;padding:0 10px}.wordmark,.signature{font-size:17px}.colophon{font-size:8px}.lookup,.instruments button{width:34px}}

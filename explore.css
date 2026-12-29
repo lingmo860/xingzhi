@@ -260,16 +260,13 @@ body.starting>:not(#loading){visibility:hidden}
 .plateBase>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:86%}
 .plateBase i{flex:1;height:1px;background:#d8e8f535}
 .plateBase svg{width:4.6cqw;height:4.6cqw}
-.testPaper{margin:5.5cqw -2cqw 3cqw 0;padding-right:2cqw;flex:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#93a3b661 transparent;touch-action:pan-y pinch-zoom;position:relative;user-select:text}
-.testPaper>b{font-weight:530;font-size:clamp(15px,5.1cqw,24px);line-height:1.62}
-.responses{display:grid;gap:2.2cqw;padding:3.7cqw 0}
-.responses button{display:flex;align-items:baseline;text-align:left;color:#e7edf1;font-size:clamp(13px,4cqw,21px);background:#ffffff07;border:1px solid #ffffff2e;border-radius:2cqw;padding:2.4cqw 2.7cqw;gap:2.5cqw;line-height:1.54}
-.responses button i{font:480 .92em var(--face);color:var(--paper)}
-.responses button:hover{background:#ffffff12}
-.responses .correct{background:#7ce7b613;border-color:#a6efce8f;color:#bef3d8}
-.responses .missed{background:#e5989616;border-color:#f4a1967a;color:#ffd1c9}
-.testPaper .key,.proof,.proof .outside,.toFront{font-size:clamp(12px,3.8cqw,20px);line-height:1.68}
-.testPaper .key{color:#d5e1ed;margin:0 0 2.5cqw}
+.cardNotes{margin:5.5cqw -2cqw 3cqw 0;padding-right:2cqw;flex:auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#93a3b661 transparent;touch-action:pan-y pinch-zoom;position:relative;user-select:text}
+.cardNotes:focus-visible{outline:1px solid var(--paper);outline-offset:3px}
+#reader .cardResult{color:#fafbff;font-size:clamp(15px,5.1cqw,24px);font-weight:480;line-height:1.7;letter-spacing:.01em}
+.cardRule{display:flex;gap:3cqw;align-items:center;color:var(--paper);font-size:clamp(12px,3.65cqw,17px);margin:5cqw 0 1.5cqw;letter-spacing:.12em}
+.cardRule:after{content:"";height:1px;background:linear-gradient(90deg,var(--paper),transparent);opacity:.4;flex:1}
+#reader .cardTheory{font-size:clamp(13px,4.05cqw,20px);color:#d8e2ee;line-height:1.8;margin:0 0 4cqw}
+.proof,.proof .outside,.toFront{font-size:clamp(12px,3.8cqw,20px);line-height:1.68}
 .proof summary{cursor:pointer;color:var(--paper)}
 .proof .outside{color:var(--paper);gap:5px;line-height:1.45;display:flex;align-items:center}
 .proof .outside svg{flex-shrink:0}
@@ -377,8 +374,8 @@ body.starting>:not(#loading){visibility:hidden}
 .micro .plateCopy>span{font-size:12px;line-height:1.45}
 .micro .plateBase{display:none}
 .micro .specimen{height:47%;margin-top:1cqw;margin-bottom:1.2cqw}
-.micro .testPaper{margin-top:2.5cqw}
-.micro .testPaper>b{font-size:14px}
+.micro .cardNotes{margin-top:2.5cqw}
+#reader .micro .cardResult{font-size:14px}
 .micro .toFront{padding-top:2cqw}
 
 @media(min-width:561px) and (max-height:550px) and (orientation:landscape){

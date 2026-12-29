@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "星知 AI · 课程包 v1",
+  "title": "星知 AI · 课程包 v2",
   "type": "object",
   "properties": {
     "$schema": {
@@ -9,7 +9,7 @@
       "maxLength": 4096
     },
     "version": {
-      "const": 1
+      "const": 2
     },
     "id": {
       "type": "string",
@@ -82,15 +82,6 @@
       },
       "minItems": 0,
       "maxItems": 15000
-    },
-    "exercises": {
-      "type": "object",
-      "additionalProperties": {
-        "$ref": "#/definitions/exercise"
-      },
-      "propertyNames": {
-        "pattern": "^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"
-      }
     },
     "project": {
       "$ref": "#/definitions/project"
@@ -234,6 +225,31 @@
           "minLength": 1,
           "maxLength": 160
         },
+        "result": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "theory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64000
+        },
+        "exampleLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "usage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
         "minutes": {
           "type": "integer",
           "minimum": 1,
@@ -259,41 +275,10 @@
           ],
           "additionalProperties": false
         },
-        "intro": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "steps": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 6000
-          },
-          "minItems": 1,
-          "maxItems": 60
-        },
-        "example": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64000
-        },
-        "check": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 16000
-        },
-        "quiz": {
-          "$ref": "#/definitions/quiz"
-        },
-        "exercise": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
-        },
         "project": {
+          "type": "boolean"
+        },
+        "skillFile": {
           "type": "boolean"
         },
         "related": {
@@ -321,52 +306,9 @@
       "required": [
         "id",
         "title",
-        "minutes",
-        "card",
-        "intro",
-        "steps",
-        "example",
-        "check",
-        "quiz",
+        "result",
+        "theory",
         "sources"
-      ],
-      "additionalProperties": false
-    },
-    "quiz": {
-      "type": "object",
-      "properties": {
-        "question": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1800
-        },
-        "options": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 2400
-          },
-          "minItems": 2,
-          "maxItems": 12,
-          "uniqueItems": true
-        },
-        "correct": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 11
-        },
-        "explanation": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4000
-        }
-      },
-      "required": [
-        "question",
-        "options",
-        "correct",
-        "explanation"
       ],
       "additionalProperties": false
     },
@@ -466,11 +408,6 @@
           "minLength": 1,
           "maxLength": 1800
         },
-        "trial": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 4096
-        },
         "permissions": {
           "type": "string",
           "minLength": 1,
@@ -514,13 +451,18 @@
           },
           "minItems": 0,
           "maxItems": 20
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
         }
       },
       "required": [
         "name",
         "tag",
         "summary",
-        "trial",
+        "example",
         "permissions",
         "lesson",
         "rights",
@@ -597,579 +539,6 @@
         "url"
       ],
       "additionalProperties": false
-    },
-    "exercise": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "choice"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "choices": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 360
-                  },
-                  "value": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
-                  },
-                  "reply": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1800
-                  }
-                },
-                "required": [
-                  "label",
-                  "reply"
-                ],
-                "additionalProperties": false
-              },
-              "minItems": 1,
-              "maxItems": 25
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "choices"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "timeline"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          },
-          "required": [
-            "type",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "probability"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "labels": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 120
-              },
-              "minItems": 1,
-              "maxItems": 25
-            },
-            "scenarios": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "label": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 180
-                  },
-                  "percent": {
-                    "type": "array",
-                    "items": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 100
-                    },
-                    "minItems": 1,
-                    "maxItems": 25
-                  }
-                },
-                "required": [
-                  "label",
-                  "percent"
-                ],
-                "additionalProperties": false
-              },
-              "minItems": 1,
-              "maxItems": 15000
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "labels",
-            "scenarios"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "prompt"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "defaults": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 4096
-              },
-              "minItems": 4,
-              "maxItems": 4
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "defaults"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "score"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "labels": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 100
-              },
-              "minItems": 1,
-              "maxItems": 10
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "description",
-            "labels"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "table"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "labels": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 80
-              },
-              "minItems": 3,
-              "maxItems": 3
-            },
-            "sample": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "description",
-            "labels",
-            "sample"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "aside"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "source": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "description",
-            "source"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "sequence"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "labels": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 120
-              },
-              "minItems": 2,
-              "maxItems": 12
-            },
-            "order": {
-              "type": "array",
-              "items": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 11
-              },
-              "minItems": 2,
-              "maxItems": 12,
-              "uniqueItems": true
-            },
-            "success": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "retry": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "description",
-            "labels",
-            "order",
-            "success",
-            "retry"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "flow"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "defaults": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 120
-              },
-              "minItems": 3,
-              "maxItems": 3
-            },
-            "missing": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "defaults"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "skill"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "description"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "skills"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            }
-          },
-          "required": [
-            "type",
-            "title"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "retrieval"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "sample": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "other": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 120
-            },
-            "description": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 4096
-            },
-            "reject": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 80
-              },
-              "minItems": 1,
-              "maxItems": 15000
-            },
-            "passages": {
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "keywords": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 80
-                    },
-                    "minItems": 1,
-                    "maxItems": 15000
-                  },
-                  "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096
-                  }
-                },
-                "required": [
-                  "keywords",
-                  "text"
-                ],
-                "additionalProperties": false
-              },
-              "minItems": 1,
-              "maxItems": 15000
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "sample",
-            "other",
-            "description",
-            "reject",
-            "passages"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "type": {
-              "const": "json"
-            },
-            "title": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 220
-            },
-            "note": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "labels": {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 80
-              },
-              "minItems": 1,
-              "maxItems": 15000
-            }
-          },
-          "required": [
-            "type",
-            "title",
-            "labels"
-          ],
-          "additionalProperties": false
-        }
-      ]
     }
   }
 }

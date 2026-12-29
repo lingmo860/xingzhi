@@ -71,14 +71,14 @@ function row(l,showWorld=false){
   return '<div class="itemRow">'+
   '<button class="openItem" data-open="lesson/'+l.id+'">'+
   (showWorld?mini(l.world):'<span class="serial '+(completed(l.id)?'highlight':'')+'">'+(completed(l.id)?icon('check',19):two(l.position+1))+'</span>')+
-  '<span><b>'+esc(l.title)+'</b><small>'+(showWorld?esc(worlds[l.world].name)+' · ':'')+l.minutes+' 分钟'+(completed(l.id)?' · 已学完':state.last===l.id?' · 上次学习':'')+'</small></span></button>'+savedIcon(l.id)+'</div>';
+  '<span><b>'+esc(l.title)+'</b><small>'+(showWorld?esc(worlds[l.world].name)+' · ':'')+l.minutes+' 分钟'+(completed(l.id)?' · 已读完':state.last===l.id?' · 上次学习':'')+'</small></span></button>'+savedIcon(l.id)+'</div>';
 }
 function kicker(s){return '<div class="kicker">'+s+'</div>'}
 function heading(eyebrow,title,desc=''){
   return '<div class="pageTitle">'+kicker(eyebrow)+'<h3>'+title+'</h3>'+(desc?'<p>'+desc+'</p>':'')+'</div>';
 }
 function flag(s,which='info'){return '<div class="flag">'+icon(which,19)+'<span>'+s+'</span></div>'}
-function listSteps(arr){return '<ol class="steps">'+arr.map(s=>'<li>'+s+'</li>').join('')+'</ol>'}
+
 function subhead(s,extra=''){return '<div class="subhead"><h4>'+s+'</h4>'+extra+'</div>'}
 function info(title,text){return '<section class="story"><h4>'+title+'</h4><p>'+text+'</p></section>'}
 function routePage(){
@@ -98,34 +98,30 @@ function directoryPage(i){
   return '<section class="planetLead"><div>'+kicker(esc(systems[p.sys][0])+' &nbsp; / &nbsp; LEVEL '+two(i+1))+'<h3>'+esc(p.name)+'</h3><small>'+list.length+' 课　·　约 '+list.reduce((s,l)=>s+l.minutes,0)+' 分钟</small></div>'+mini(i)+'</section>'+
     '<p class="lead">'+esc(p.detail)+'</p>'+
     (i?'<div class="prereq">建议先学 '+link('planet/'+i,esc(worlds[i-1].name),'textBtn','next')+'</div>':'')+
-    (list.some(l=>l.exercise?.type==='skills')?link('skills','浏览 '+skills.length+' 个 GitHub 技能','soft','arrow'):'')+
+    (skills.some(s=>list.some(l=>s.lesson===l.id))?link('skills','浏览 '+skills.length+' 个 GitHub 技能','soft','arrow'):'')+
     subhead('课程目录',link('route','全部路线','textBtn','next'))+
     p.domains.map((d,j)=>'<div class="coursePart"><h4>'+two(j+1)+'　'+esc(d.name)+'</h4>'+d.lessons.map(l=>row(l)).join('')+'</div>').join('')+
-    '<div class="bridge">'+kicker('知识衔接')+'<p>'+esc(p.bridge)+'</p>'+(next?link('planet/'+(i+2),'下一站 · '+esc(next.name),'textBtn','arrow'):link('progress','查看学习记录','textBtn','arrow'))+'</div>';
+    '<div class="bridge">'+kicker('接下来可以看')+'<p>'+esc(p.bridge)+'</p>'+(next?link('planet/'+(i+2),'下一站 · '+esc(next.name),'textBtn','arrow'):link('progress','查看学习记录','textBtn','arrow'))+'</div>';
 }
 function lessonFooter(id){
   const done=completed(id),isLast=!nextLesson(id);
   return '<button class="soft" data-open="directory/'+(lessonAt(id).world+1)+'">'+icon('list',17)+'目录</button>'+
-    (done?'<button class="textBtn" data-undone="'+id+'" title="撤销完成">'+icon('check',15)+'已学完</button>':'')+
-    '<button class="primary" data-finish="'+id+'">'+(done?(isLast?'查看进度':'下一课'):(isLast?'完成学习':'学完并继续'))+icon('arrow',17)+'</button>';
+    (done?'<button class="textBtn" data-undone="'+id+'" title="撤销完成">'+icon('check',15)+'已读完</button>':'')+
+    '<button class="primary" data-finish="'+id+'">'+(done?(isLast?'查看进度':'下一课'):(isLast?'标为已读':'读完并继续'))+icon('arrow',17)+'</button>';
 }
 function lessonPage(l){
   const i=l.world,p=worlds[i],id=l.id;
-  simulated.clear();state.last=id;saveStudy();
+  state.last=id;saveStudy();
   $('panelTools').innerHTML='<button class="iconBtn" title="本课知识卡牌" aria-label="本课知识卡牌" data-course-card="'+id+'">'+icon('cards',19)+'</button>'+savedIcon(id);
   footer.innerHTML=lessonFooter(id);
   const terms=glossary.map((t,index)=>t[3]===id?link('term/'+(index+1),esc(t[0]),'chip',null):'').join('');
   return heading('LEVEL '+two(i+1)+' &nbsp; / &nbsp; '+esc(p.name)+'　·　第 '+(l.position+1)+' / '+p.lessons.length+' 课',esc(l.title))+
-    '<div class="metadata">'+icon('time',15)+'约 '+l.minutes+' 分钟<span></span>AI 辅助编写'+(completed(id)?'<em>已学完</em>':'')+'</div>'+
-    '<p class="intro">'+esc(l.intro)+'</p>'+
-    (terms?'<div class="inlineTerms">'+terms+'</div>':'')+
-    subhead('动手做一遍')+listSteps(l.steps.map(esc))+
-    '<section class="example">'+subhead('练习材料','<button class="textBtn" data-copy="sample">'+icon('copy',15)+'复制</button>')+
-      '<pre id="sample">'+esc(l.example)+'</pre></section>'+renderLab(l)+projectBox(l)+
-    '<div class="expect"><h4>'+icon('compass',17)+'对照检查</h4><p>'+esc(l.check)+'</p></div>'+
-    '<fieldset class="quiz" data-id="'+id+'"><legend>随堂自测</legend><p>'+esc(l.quiz)+'</p>'+
-    l.options.map((s,k)=>'<button type="button" data-response="'+k+'"><span>'+String.fromCharCode(65+k)+'</span>'+esc(s)+'</button>').join('')+
-    '<div class="explain" aria-live="polite" hidden></div></fieldset>'+
+    '<div class="metadata">'+icon('time',15)+'阅读约 '+l.minutes+' 分钟<span></span>AI 辅助编写'+(completed(id)?'<em>已读完</em>':'')+'</div>'+
+    resultBlock(l)+
+    '<section class="plainTheory">'+subhead('背后的原理')+'<p>'+esc(l.theory)+'</p></section>'+
+    exampleBlock(l)+(l.usage?'<section class="howTo">'+subhead('实际用法')+'<p>'+esc(l.usage)+'</p></section>':'')+
+    projectBox(l)+moreMaterial(l)+
+    (terms?subhead('相关概念')+'<div class="inlineTerms">'+terms+'</div>':'')+
     relatedLessons(id)+sources(l.refs)+'<div class="navLesson">'+(nextLesson(id,-1)?link('lesson/'+nextLesson(id,-1).id,icon('back',16)+'上一课','textBtn',null):'')+
      (nextLesson(id)?link('lesson/'+nextLesson(id).id,'预览下一课','textBtn','next'):'')+'</div>';
 }
@@ -133,13 +129,6 @@ function relatedLessons(id){
   const related=lessonAt(id).related;
   if(!related?.length)return '';
   return '<div class="connections">'+subhead('关联课程')+related.map(n=>link('lesson/'+n,esc(worlds[lessonAt(n).world].name)+' · '+esc(lessonAt(n).title),'textBtn')).join('')+'</div>';
-}
-function grade(response){
-  const field=response.closest('.quiz'),l=lessonAt(+field.dataset.id);
-  const correct=+response.dataset.response===l.correct;
-  field.querySelectorAll('button').forEach(b=>{b.className=b===response?(correct?'correct':'wrong'):'';b.setAttribute('aria-pressed',String(b===response))});
-  const result=field.querySelector('.explain');result.hidden=false;
-  result.textContent=(correct?'答对了。':'再想一想。')+l.why;
 }
 function termCard(t,index){
   return '<button class="termCard" data-open="term/'+(index+1)+'"><b>'+esc(t[0])+'<small>'+esc(t[1])+'</small></b><span>'+esc(t[2])+'</span>'+icon('next',16)+'</button>';
@@ -155,9 +144,9 @@ function skillPage(i){
   const s=skills[i];
   return heading('GITHUB &nbsp; / &nbsp; '+esc(s.tag),esc(s.name),esc(s.summary))+
     '<div class="externalCard">'+cite(s.source)+cite(s.license)+'</div>'+
-    info('先做一次小测试',esc(s.trial))+info('需要检查的权限',esc(s.permissions))+info('授权提示',esc(s.rights))+
+    info('使用示例',esc(s.example))+info('需要检查的权限',esc(s.permissions))+info('授权提示',esc(s.rights))+
     flag('链接指向项目当前分支，内容可能变化。使用前核对提交版本、脚本和依赖。本站只做介绍，不托管或运行第三方技能。','shield')+
-    subhead('配套实操')+row(lessonAt(s.lesson),true)+sources([s.repo,...(s.relatedSources||[])]);
+    subhead('相关案例')+row(lessonAt(s.lesson),true)+sources([s.repo,...(s.relatedSources||[])]);
 }
 function timelineCard([year,title,desc,source,id]){
   return '<article class="epoch"><span class="date">'+esc(year)+'</span><h4>'+esc(title)+'</h4><p>'+esc(desc)+'</p>'+cite(source)+link('lesson/'+id,'相关课 · '+esc(lessonAt(id).title),'textBtn','next')+'</article>';
@@ -188,7 +177,7 @@ function resultList(){
   const match=s=>words.every(w=>s.toLowerCase().includes(w));
   const terms=glossary.map((t,i)=>match(t.slice(0,3).join(' '))?termCard(t,i):'').filter(Boolean);
   const sk=skills.map((s,i)=>match('github skills '+Object.values(s).join(' '))?skillCard(s,i):'').filter(Boolean);
-  const items=lessons.filter(l=>match([l.title,worlds[l.world].name,worlds[l.world].domains[l.domain].name,l.card.title,l.card.insight,l.intro,l.steps.join(' '),l.example,l.check].join(' '))).sort((a,b)=>+match(b.title)- +match(a.title));
+  const items=lessons.filter(l=>match([l.title,worlds[l.world].name,worlds[l.world].domains[l.domain].name,l.card.title,l.card.insight,l.result,l.theory,l.example,l.exampleLabel,l.usage].join(' '))).sort((a,b)=>+match(b.title)- +match(a.title));
   const historyCards=milestones.filter(([year,title,desc])=>match('AI 发展 时间线 历史 '+year+' '+title+desc));
   const num=items.length+terms.length+sk.length+historyCards.length;
   if(!num)return empty('search','没有匹配结果','试试更短的词，例如「安装」或「模型」。','library','浏览知识库');
@@ -218,7 +207,7 @@ function aboutPage(){
     '<p class="intro">'+esc(course.introduction)+'</p>'+
     info(numeral(worlds.length)+'个阶段，一条线索',numeral(systems.length-1)+'个星系，共有 '+total+' 课。小星球适合入门，大星球对应进阶内容。')+
     info('怎样逛星图','在首页点击小卫星直接进入第一级。上滑、向下滚动、点大行星或按 Page Down 拉远镜头。在星图点击行星进入它的空间，点卫星切换领域。打开知识卡牌，用手指拖动或按左右键换卡，点正中卡面翻阅。')+
-    info('怎样读课程','每课提供练习、自测和对应参考资料。自测可以重试，进度由你点击「学完并继续」后更新。只看文字版时，可从学习路线或知识库开始。')+
+    info('怎样读课程','打开一课就能看到成果示例和原理。有用的内容可以复制或收藏。点「读完并继续」会记下进度，也可以从目录直接跳到感兴趣的地方。')+
     info('资料从哪里来','课程整理自论文、官方帮助中心和项目仓库。每个领域和卡牌可回查对应资料，教学示例为虚构。链接和软件界面可能随时间变化。')+
     link('route','查看学习路线','primary','arrow')+
     info('本地试读','选择一份符合星知格式的 JSON，在当前页面试读。文件留在本机，试读不会改动正式学习记录。')+
@@ -228,9 +217,9 @@ function ideaPage(){
   return heading('DESIGN','为什么是一张星图？','读者可以先看见全貌，再选择眼前能完成的一件事。')+
     info('让难度看得见','行星大小表示阶段难度。每颗星球都有自己的卫星，分别承载这个阶段的细分领域。')+
     info('从一颗行星到整张星图','上滑时镜头从一颗行星拉远。进入它的空间，转动这颗行星，切换轨道上的卫星，就能找到下一节课。')+
-    info('让知识彼此连接','一张卡片对应一节课。先翻看要点和随堂问题，想动手时打开完整课程，还可以沿着关联课程回到相关的概念。')+
+    info('让知识彼此连接','一张卡片对应一节课。正面是要点，翻过来能看成果和原理。打开课程可以复制示例，沿着关联课程找到下一篇。')+
     info('允许走慢一点','阅读区沿用暮色中的蓝调，选中的内容用浅蓝标出。暂停、键盘导航和文字目录提供不同的探索方式。系统偏好减少动态效果时，星图默认静止。')+
-    info('让出处可核对','课程把操作建议与来源链接放在一起，读者能回到原文。教学练习、示例输出和站内模拟均为示意，不代表第三方产品每次运行的结果。')+
+    info('让出处可核对','课程把操作建议与来源链接放在一起，读者能回到原文。课程里的消息、清单和回复是示例。实际结果会随资料和工具变化。')+
     link('planet/1','从最小的星球出发','primary','arrow');
 }
 const mailOK=/^[^\s@<>?]+@[^\s@<>?]+\.[^\s@<>?]+$/.test(SITE.email);
@@ -252,11 +241,11 @@ function termsPage(){
     heading('TERMS & PRIVACY','网站协议与隐私政策','协议更新日 '+esc(SITE.termsUpdated)+' · 当日生效')+
     '<p class="policyHost">'+esc(hosting)+'</p><p class="policyOwner">'+operator+'</p>'+
     '<nav class="policyNav" aria-label="协议章节">'+jump('policyData','隐私政策')+jump('policyRights','行使权利')+jump('policyUse','使用协议')+'</nav>'+
-    '<p class="policyNote">本次更新说明了官网访问记录、离线缓存和来信处理方式。无需注册即可免费学习。站点不会把你的学习进度、搜索词或答案上传到服务器。</p>'+
+    '<p class="policyNote">无需注册即可免费阅读。站点不会把你的阅读进度、收藏或站内搜索词上传到服务器。</p>'+
     block('policyData','01','隐私政策 · 信息处理清单',
       list(
         item('学习进度与收藏','为方便下次继续学习，本浏览器按课程包在本机保存已完成、已收藏及最近阅读的课号，直到你清除或浏览器移除。禁用本地存储仍可阅读，进度可能在刷新后丢失。试读自选课程包时，进度只在当前页面有效。'),
-        item('搜索、练习与浏览历史','选入的课程文件、搜索词、练习和答题在本页处理。浏览器历史可能保留课程位置、所选领域、卡牌正反面和自测选项，用于前进和后退。可在浏览器中另行清除历史。请勿在网址参数、练习或试读文件中放入私密资料。'),
+        item('搜索与浏览历史','选入的课程文件和站内搜索词在本页处理。浏览器历史可能保留课程位置、所选领域和卡牌正反面，用于前进和后退。可在浏览器中另行清除历史。请勿在网址参数或试读文件中放入私密资料。'),
         item('离线阅读与清除','支持离线功能的浏览器首次联网访问官网时会自动缓存页面、代码、字体、图片和课程，无需先安装。缓存可保留到版本替换、浏览器回收或你清除站点数据。清除站点数据会一并丢失本机进度，建议先导出。下载的文件和剪贴板内容需自行管理。')
       )+
       '<div class="dataButtons">'+link('progress','导出或清除学习记录')+'</div>'+
@@ -280,9 +269,9 @@ function termsPage(){
       '<div class="dataButtons">'+topic(3,'提出隐私请求')+link('contact','合作与反馈')+'</div>')+
     block('policyUse','03','网站使用协议',
       list(
-        item('学习与实操','星知提供 AI 学习资料、静态示例和本机模拟，不代你调用模型、执行下载的代码或开通付费服务。教程可能因软件更新而变化。请核对官方信息，在隔离环境审阅并运行示例。请勿利用本站侵权、实施违法行为或损害他人权益。'),
+        item('学习与实操','星知提供 AI 学习资料、静态示例和可下载的项目文件，不代你调用模型、执行下载的代码或开通付费服务。教程可能因软件更新而变化。请核对官方信息，在隔离环境审阅并运行示例。请勿利用本站侵权、实施违法行为或损害他人权益。'),
         item('外部网站与费用','点击资料链接会访问第三方网站，对方会收到访问请求，并按其规则处理信息。使用外部软件、模型或服务前，请核对地区、年龄、权限、隐私和收费条件。'),
-        item('内容与授权','画面由 AI 辅助生成，星球、轨道、星云和卡牌由本站代码绘制。课程、代码与练习由 AI 辅助编写和整理。资料权利归各权利人，产品名称用于识别来源，不表示赞助或合作。可依法学习、引用和分享本站链接。公开源码或标注出处本身不授予转载、改编或商用许可，请分别核对素材、代码和模型的授权。'),
+        item('内容与授权','画面由 AI 辅助生成，星球、轨道、星云和卡牌由本站代码绘制。课程、代码与示例由 AI 辅助编写和整理。资料权利归各权利人，产品名称用于识别来源，不表示赞助或合作。可依法学习、引用和分享本站链接。公开源码或标注出处本身不授予转载、改编或商用许可，请分别核对素材、代码和模型的授权。'),
         item('纠错与侵权通知','请提供具体链接、位置、问题和希望采取的措施。正式侵权通知还需必要的真实身份与联系方式、权利归属和初步侵权证据。请遮盖无关信息，先通过邮箱商定敏感材料的安全提交方式。核查后会依法更正、移除、断开链接或说明处理结果。'),
         item('变更与责任','本页标注更新和生效日期。重要变化会在生效前显著提示，依法需要重新取得同意时另行征求。离线版本可能较旧，请联网查看最新说明。本协议不排除或限制法律规定的用户权利和本站应承担的责任。')
       )+
@@ -539,8 +528,7 @@ function startApp(catalog,preview){
     if('topic' in d)selectTopic(+d.topic);
     if('query' in d){search=d.query;$('query').value=search;$('results').innerHTML=resultList();$('query').focus()}
     if('finish' in d)complete(+d.finish);
-    if('undone' in d){state.done=state.done.filter(n=>n!==+d.undone);saveStudy();render(active,content.scrollTop);toast('已撤销完成标记')}
-    if('response' in d)grade(b);
+    if('undone' in d){state.done=state.done.filter(n=>n!==+d.undone);saveStudy();render(active,content.scrollTop);toast('已撤销已读标记')}
     if('copy' in d)copyNode($(d.copy));
     if('export' in d)exportStudy();
     if('reset' in d){
@@ -560,7 +548,14 @@ function startApp(catalog,preview){
     }
     if('downloadDraft' in d)download('星知AI-联系草稿.txt','\ufeff'+$('draft').value);
     if('send' in d&&mailOK)location.href=contactURL($('draft').value);
-    if('lab' in d)runLab(b);
+    if('file' in d){
+      const entry=Object.entries(projectFiles)[Number(d.file)];
+      if(entry)download(...entry);
+    }
+    if('skillFile' in d){
+      const lesson=lessonAt(+d.skillFile);
+      if(lesson?.skillFile)download('SKILL.md',lesson.example);
+    }
   });
   content.addEventListener('input',ev=>{
     if(ev.target.id==='query'){search=ev.target.value;$('results').innerHTML=resultList();content.scrollTop=0}

@@ -15,7 +15,7 @@ const CardRoom=(()=>{
       '</section>'+
       '<div class="catalogControls">'+
         '<div class="advance">'+button('priorCard','back','上一张卡牌')+
-          '<button id="reverse">'+icon('flip',18)+'<span>翻面自测</span></button>'+
+          '<button id="reverse">'+icon('flip',18)+'<span>翻看示例</span></button>'+
           '<button id="readCard" data-open="">阅读课程'+icon('arrow',18)+'</button>'+
           '<span id="cardMark"></span>'+button('laterCard','next','下一张卡牌')+'</div>'+
         '<div class="shuttle"><span id="atPrint"></span><input type="range" id="filmstrip" min="1" step="1" aria-label="定位卡牌"><span id="ofPrint"></span></div>'+
@@ -25,17 +25,17 @@ const CardRoom=(()=>{
   }
   function front(l){
     const p=worlds[l.world];
-    return '<button type="button" class="plateFront" aria-label="'+esc(l.card.title)+'，点击翻面自测">'+
+    return '<button type="button" class="plateFront" aria-label="'+esc(l.card.title)+'，点击翻看示例">'+
       '<span class="plateHead"><span>'+icon('galaxy',18)+esc(p.name)+'</span><span>'+l.minutes+' 分钟</span></span>'+
       '<span class="specimen" aria-hidden="true"><i></i><i></i><canvas class="imprint"></canvas></span>'+
       '<span class="plateCopy"><b>'+esc(l.card.title)+'</b><span>'+esc(l.card.insight)+'</span></span>'+
       '<span class="plateBase"><span>'+esc(p.domains[l.domain].name)+'</span><i></i>'+icon('flip',16)+'</span></button>';
   }
   function reverse(l){
-    return '<section class="plateBack" inert aria-label="卡背自测"><div class="plateHead"><span>'+icon('focus',17)+'随卡自测</span><span>Nº '+code(l.order)+'</span></div>'+
-      '<div class="testPaper"><b>'+esc(l.quiz)+'</b>'+
-        '<div class="responses">'+l.options.map((o,k)=>'<button data-pick="'+k+'"><i>'+String.fromCharCode(65+k)+'</i>'+esc(o)+'</button>').join('')+'</div>'+
-        '<div class="key" hidden role="status"></div>'+
+    return '<section class="plateBack" inert aria-label="成果与原理"><div class="plateHead"><span>'+icon('focus',17)+'成果示例</span><span>Nº '+code(l.order)+'</span></div>'+
+      '<div class="cardNotes" tabindex="0" role="region" aria-label="'+esc(l.card.title)+'的成果和原理">'+
+        '<div class="cardResult">'+resultMarkup(l.result)+'</div>'+
+        '<div class="cardRule"><span>背后的原理</span></div><p class="cardTheory">'+esc(l.theory)+'</p>'+
         '<details class="proof"><summary>查看来源 · '+l.refs.length+'</summary>'+l.refs.map(cite).join('')+'</details>'+
       '</div><button class="toFront">'+icon('flip',16)+'返回卡面</button></section>';
   }
@@ -44,7 +44,7 @@ const CardRoom=(()=>{
     const deck=$('plates'),stage=$('printStage'),field=$('spinField'),readout=$('currentPlate'),range=$('filmstrip');
     const guide=$('exposure'),ctx=guide.getContext('2d');
     const clearGrain=Observatory.emulsion(deck);
-    const studio=Specimens.studio(),holders=new Map(),answers=new Map();
+    const studio=Specimens.studio(),holders=new Map();
     const scopes=new Map([['all',lessons]]);
     for(const [i,p] of worlds.entries()){
       scopes.set('w'+i,p.lessons);
@@ -55,7 +55,6 @@ const CardRoom=(()=>{
     let group=scopes.get(scope),count=group.length;
     let pos=Math.max(0,group.findIndex(l=>l.id===id)),goal=pos,speed=0;
     let reversed=!!ui.reversed,motion=false,destroyed=false,current=-1;
-    if(Number.isInteger(ui.answer)&&group[pos].options[ui.answer])answers.set(group[pos].id,ui.answer);
     let cardW,cardH,stageW,stageH,lean=0,dip=0,lookX=0,lookY=0;
     let drag=null,suppress=false,frame=0,last=0,lastModel=0,time=0,settled=false,live=false;
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -73,7 +72,7 @@ const CardRoom=(()=>{
     scopesMenu();
     function keep(){
       const l=lesson();
-      saveView({scope,reversed,answer:answers.get(l.id)},'cards/'+l.id);
+      saveView({scope,reversed},'cards/'+l.id);
     }
     function saved(){
       const box=$('cardMark'),focused=box.contains(document.activeElement);
@@ -91,24 +90,13 @@ const CardRoom=(()=>{
       range.style.setProperty('--fraction',(count===1?1:at/(count-1))*100+'%');
       $('frameNumber').textContent='Nº '+code(l.order);
       $('atPrint').textContent=code(at);$('ofPrint').textContent=two(count);
-      $('reverse').querySelector('span').textContent=reversed?'返回卡面':'翻面自测';
+      $('reverse').querySelector('span').textContent=reversed?'返回卡面':'翻看示例';
       $('reverse').setAttribute('aria-pressed',String(reversed));
-      readout.textContent='第 '+(at+1)+' 张，共 '+count+' 张，'+l.card.title+'。'+(reversed?'自测，'+l.quiz:l.card.insight);
-      $('plateHint').textContent=reversed?'选出答案后查看讲解　·　左右切换卡牌':
+      readout.textContent='第 '+(at+1)+' 张，共 '+count+' 张，'+l.card.title+'。'+(reversed?'示例，'+l.result:l.card.insight);
+      $('plateHint').textContent=reversed?'上下滑动阅读　·　左右切换卡牌':
         count===1?'点击卡面翻转':'左右滑动或滚动切换　·　点击卡面翻转';
       document.title=l.card.title+' · 知识卡牌 · 星知 AI';
       saved();keep();
-    }
-    function answer(item,k){
-      const {l,el}=item,good=k===l.correct;
-      answers.set(l.id,k);
-      el.querySelectorAll('[data-pick]').forEach((opt,i)=>{
-        opt.className=i===l.correct?'correct':i===k?'missed':'';
-        opt.setAttribute('aria-pressed',String(k===i));
-      });
-      const key=el.querySelector('.key');
-      key.hidden=false;
-      key.textContent=(good?'答对了。':'正确选项是 '+String.fromCharCode(65+l.correct)+'。')+l.why;
     }
     function card(k){
       const l=group[wrap(k,count)],spec=Specimens.plan(l);
@@ -120,17 +108,10 @@ const CardRoom=(()=>{
       const target=el.querySelector('.imprint');
       const item={k,l,el,spec,target,front:el.querySelector('.plateFront'),back:el.querySelector('.plateBack'),printed:false};
       field.append(el);holders.set(k,item);
-      if(answers.has(l.id))answer(item,answers.get(l.id));
       el.addEventListener('click',ev=>{
         if(ev.defaultPrevented)return;
         if(k!==goal){go(k);return}
-        const pick=ev.target.closest('[data-pick]');
-        if(pick){
-          answer(item,+pick.dataset.pick);keep();
-          const key=el.querySelector('.key');
-          const box=el.querySelector('.testPaper');
-          if(key.offsetTop+key.offsetHeight>box.clientHeight+box.scrollTop)box.scrollTop=key.offsetTop-box.clientHeight*.45;
-        }else if(ev.target.closest('.plateFront,.toFront'))flip();
+        if(ev.target.closest('.plateFront,.toFront'))flip();
       });
       return item;
     }
@@ -174,7 +155,7 @@ const CardRoom=(()=>{
           item.front.inert=back;item.front.tabIndex=selected&&!back?0:-1;
           item.back.inert=!back;
           item.el.setAttribute('aria-hidden',String(!selected));
-          if(back)item.el.querySelector('.testPaper').scrollTop=0;
+          if(back)item.el.querySelector('.cardNotes').scrollTop=0;
         }
       }
     }
@@ -235,7 +216,7 @@ const CardRoom=(()=>{
       if(focus)content.focus({preventScroll:true});
       stopLive();reversed=!reversed;lean=dip=lookX=lookY=0;
       pos=goal;speed=0;label();layout();request();
-      if(focus)holders.get(goal).el.querySelector(reversed?'[data-pick]':'.plateFront')?.focus({preventScroll:true});
+      if(focus)holders.get(goal).el.querySelector(reversed?'.cardNotes':'.plateFront')?.focus({preventScroll:true});
     }
     function replace(){
       stopLive();drag=null;speed=0;reversed=false;time=0;current=-1;
@@ -252,7 +233,7 @@ const CardRoom=(()=>{
     stage.onpointerdown=ev=>{
       if(ev.button!==0||drag||ev.target.closest('a,summary,details'))return;
       suppress=false;
-      drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,pos,last:0,stamp:ev.timeStamp,velocity:0,axis:null,paper:!!ev.target.closest('.testPaper')};
+      drag={id:ev.pointerId,x:ev.clientX,y:ev.clientY,pos,last:0,stamp:ev.timeStamp,velocity:0,axis:null,paper:!!ev.target.closest('.cardNotes')};
     };
     stage.onpointermove=ev=>{
       if(!drag){
@@ -306,7 +287,7 @@ const CardRoom=(()=>{
     stage.onpointerleave=()=>{lookX=lookY=0;if(drag&&!drag.axis){drag=null;request()}};
     let impulse=0,wheelAt=0,stepAt=-1e3,wheelSign=0;
     stage.addEventListener('wheel',ev=>{
-      if(ev.ctrlKey||ev.metaKey||ev.target.closest('.testPaper')&&Math.abs(ev.deltaY)>Math.abs(ev.deltaX))return;
+      if(ev.ctrlKey||ev.metaKey||ev.target.closest('.cardNotes')&&Math.abs(ev.deltaY)>Math.abs(ev.deltaX))return;
       ev.preventDefault();ev.stopPropagation();
       if(count<2)return;
       const value=(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)?ev.deltaX:ev.deltaY)*(ev.deltaMode?26:1);
@@ -321,7 +302,7 @@ const CardRoom=(()=>{
       if(k==='ArrowRight'||k==='ArrowLeft')go(goal+(k==='ArrowRight'?1:-1));
       else if(k==='Home'||k==='End')go(k==='Home'?0:count-1,true);
       else if(k==='Escape'&&reversed)flip();
-      else if((k==='Enter'||k===' ')&&!ev.target.closest('a,summary,button'))flip();
+      else if((k==='Enter'||k===' ')&&!ev.target.closest('a,summary,button,.cardNotes'))flip();
       else return;
       ev.preventDefault();
     },{signal});

@@ -5,14 +5,9 @@ const CourseCatalog=(()=>{
   const own=(object,key)=>Object.prototype.hasOwnProperty.call(object,key);
   const fail=(path,message)=>{throw new Error(path+' '+message)};
   function checkSchema(root,value){
-    // Implements exactly the keyword subset used by courses.schema.json v1.
+    // Implements exactly the keyword subset used by courses.schema.json v2.
     function walk(spec,v,path){
       if(spec.$ref)return walk(root.definitions[spec.$ref.split('/').pop()],v,path);
-      if(spec.oneOf){
-        const match=spec.oneOf.find(x=>x.properties.type.const===v?.type);
-        if(!match)fail(path+'.type','练习类型不受支持');
-        return walk(match,v,path);
-      }
       if(own(spec,'const')&&spec.const!==v)fail(path,'需要是 '+String(spec.const));
       if(spec.type==='object'){
         if(!v||Array.isArray(v)||typeof v!=='object')fail(path,'需要对象');
@@ -40,11 +35,20 @@ const CourseCatalog=(()=>{
     }
     walk(root,value,'$');
   }
+  function cardFor(raw){
+    const short=(value,n)=>{
+      const line=value.trim().split(/[\r\n。！？]/)[0]||value.trim();
+      const chars=Array.from(line);
+      return chars.length<=n?line:chars.slice(0,n-1).join('')+'…';
+    };
+    return raw.card||{title:short(raw.title,9),insight:short(raw.theory,34)};
+  }
   function prepare(pack,schema){
+    if(pack?.version!==2||schema?.properties?.version?.const!==2)fail('$.version','请使用第 2 版课程格式，包括 result（成果）和 theory（原理）。如果正在更新网站，请联网刷新。');
     checkSchema(schema,pack);
     const used=new Set(),ids=new Map(),systemIndex=new Map();
     const worlds=[],lessons=[],glossary=[],milestones=[];
-    const {exercises={},skills=[],project,reviewed}=pack;
+    const {skills=[],project,reviewed}=pack;
     if(!Number.isFinite(Date.parse(reviewed))||new Date(reviewed).toISOString().slice(0,10)!==reviewed)fail('$.reviewed','无效日期');
     const references=Object.create(null);
     for(const [k,{title,url}] of Object.entries(pack.references)){
@@ -72,14 +76,14 @@ const CourseCatalog=(()=>{
         group.domains.push(field);
         domain.lessons.forEach((raw,k)=>{
           const at=path+'.domains['+j+'].lessons['+k+']';
-          const {id,quiz,sources,exercise}=raw;
+          const {id,sources}=raw;
           if(ids.has(id))fail(at+'.id','课程编号重复 '+id);
-          if(quiz.correct>=quiz.options.length)fail(at+'.quiz.correct','答案超出选项范围，下标从 0 开始');
-          if(exercise&&!own(exercises,exercise))fail(at+'.exercise','找不到练习 '+exercise);
+          if(!raw.example&&(raw.exampleLabel||raw.skillFile))fail(at+'.example','显示示例标题或提供下载时，请一并填写示例');
           if(raw.project&&!project)fail(at+'.project','课程包未提供项目文件');
           sources.forEach((r,t)=>source(r,at+'.sources['+t+']'));
-          const item={...raw,world:i,domain:j,position:group.lessons.length,order:lessons.length,exercise:exercise?exercises[exercise]:null,
-            quiz:quiz.question,options:quiz.options,correct:quiz.correct,why:quiz.explanation,refs:sources};
+          const card=cardFor(raw);
+          const minutes=raw.minutes||Math.max(1,Math.ceil([raw.result,raw.theory,raw.example,raw.usage].join('').length/260));
+          const item={...raw,card,minutes,world:i,domain:j,position:group.lessons.length,order:lessons.length,refs:sources};
           ids.set(id,item);lessons.push(item);field.lessons.push(item);group.lessons.push(item);
         });
       });
@@ -105,19 +109,11 @@ const CourseCatalog=(()=>{
       destination(s.lesson,path+'.lesson');
       for(const k of [s.repo,s.source,s.license,...(s.relatedSources||[])])source(k,path);
     });
-    for(const [key,x] of Object.entries(exercises)){
-      const path='$.exercises.'+key;
-      if(x.type==='aside')source(x.source,path+'.source');
-      if(x.type==='sequence'&&(x.labels.length!==x.order.length||x.order.some(n=>n>=x.labels.length)))fail(path+'.order','需要各选项下标的一个完整排列');
-      if(x.type==='timeline'&&!milestones.length)fail(path,'没有提供时间线');
-      if(x.type==='skills'&&!skills.length)fail(path,'没有提供技能条目');
-      if(x.type==='probability'&&x.scenarios.some(s=>s.percent.length!==x.labels.length||s.percent.reduce((a,b)=>a+b,0)!==100))fail(path,'概率列应与选项对应，合计 100');
-    }
     const files=project?.files||[];
     if(new Set(files.map(f=>f.name.toLowerCase())).size!==files.length)fail('$.project.files','存在重名文件');
     const projectFiles=Object.fromEntries(files.map(f=>[f.name,f.content]));
     return {pack,systems,worlds,lessons,ids,references,used,glossary,milestones,skills,projectFiles};
   }
-  return {prepare};
+  return {prepare,cardFor};
 })();
 if(typeof module==='object'&&module.exports)module.exports=CourseCatalog;
