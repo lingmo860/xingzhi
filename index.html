@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; connect-src 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#071936">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="星知 AI">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="在星知 AI 的三维星图中探索知识，按领域学习，从知识卡牌开始练习与自测。">
+  <title>星知 AI · 探索 AI 宇宙</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="space.css">
+  <link rel="stylesheet" href="reader.css">
+  <link rel="stylesheet" href="dawn.css">
+  <link rel="stylesheet" href="explore.css">
+  <script defer src="settings.js"></script>
+  <script defer src="scripts/icons.js"></script>
+  <script defer src="scripts/catalog.js"></script>
+  <script defer src="scripts/cosmos.js"></script>
+  <script defer src="scripts/map.js"></script>
+  <script defer src="scripts/journey.js"></script>
+  <script defer src="scripts/models.js"></script>
+  <script defer src="scripts/planets.js"></script>
+  <script defer src="scripts/objects.js"></script>
+  <script defer src="scripts/cards.js"></script>
+  <script defer src="scripts/labs.js"></script>
+  <script defer src="scripts/app.js"></script>
+  <script defer src="scripts/boot.js"></script>
+  <script defer src="scripts/pwa.js"></script>
+<script type="application/json" id="course-schema">{"$schema":"http://json-schema.org/draft-07/schema#","title":"星知 AI · 课程包 v1","type":"object","properties":{"$schema":{"type":"string","minLength":1,"maxLength":4096},"version":{"const":1},"id":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"reviewed":{"type":"string","minLength":1,"maxLength":10,"pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},"introduction":{"type":"string","minLength":1,"maxLength":480},"journey":{"type":"string","minLength":1,"maxLength":200},"searches":{"type":"array","items":{"type":"string","minLength":1,"maxLength":48},"minItems":0,"maxItems":12},"systems":{"type":"array","items":{"$ref":"#/definitions/system"},"minItems":1,"maxItems":150},"worlds":{"type":"array","items":{"$ref":"#/definitions/world"},"minItems":1,"maxItems":500},"glossary":{"type":"array","items":{"$ref":"#/definitions/term"},"minItems":0,"maxItems":15000},"timeline":{"type":"array","items":{"$ref":"#/definitions/event"},"minItems":0,"maxItems":15000},"skills":{"type":"array","items":{"$ref":"#/definitions/skill"},"minItems":0,"maxItems":15000},"exercises":{"type":"object","additionalProperties":{"$ref":"#/definitions/exercise"},"propertyNames":{"pattern":"^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"}},"project":{"$ref":"#/definitions/project"},"references":{"type":"object","additionalProperties":{"$ref":"#/definitions/reference"},"propertyNames":{"pattern":"^[a-zA-Z][a-zA-Z0-9_-]{0,63}$"}}},"required":["version","id","reviewed","introduction","journey","systems","worlds","references"],"additionalProperties":false,"definitions":{"system":{"type":"object","properties":{"id":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"name":{"type":"string","minLength":1,"maxLength":24},"summary":{"type":"string","minLength":1,"maxLength":120}},"required":["id","name","summary"],"additionalProperties":false},"world":{"type":"object","properties":{"system":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"name":{"type":"string","minLength":1,"maxLength":28},"title":{"type":"string","minLength":1,"maxLength":100},"detail":{"type":"string","minLength":1,"maxLength":450},"bridge":{"type":"string","minLength":1,"maxLength":450},"domains":{"type":"array","items":{"$ref":"#/definitions/domain"},"minItems":1,"maxItems":100}},"required":["system","name","title","detail","bridge","domains"],"additionalProperties":false},"domain":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":28},"summary":{"type":"string","minLength":1,"maxLength":300},"lessons":{"type":"array","items":{"$ref":"#/definitions/lesson"},"minItems":1,"maxItems":15000}},"required":["name","summary","lessons"],"additionalProperties":false},"lesson":{"type":"object","properties":{"id":{"type":"integer","minimum":1,"maximum":2147483647},"title":{"type":"string","minLength":1,"maxLength":160},"minutes":{"type":"integer","minimum":1,"maximum":1440},"card":{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":48},"insight":{"type":"string","minLength":1,"maxLength":250}},"required":["title","insight"],"additionalProperties":false},"intro":{"type":"string","minLength":1,"maxLength":16000},"steps":{"type":"array","items":{"type":"string","minLength":1,"maxLength":6000},"minItems":1,"maxItems":60},"example":{"type":"string","minLength":1,"maxLength":64000},"check":{"type":"string","minLength":1,"maxLength":16000},"quiz":{"$ref":"#/definitions/quiz"},"exercise":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"project":{"type":"boolean"},"related":{"type":"array","items":{"type":"integer","minimum":1,"maximum":2147483647},"minItems":0,"maxItems":120},"sources":{"type":"array","items":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"minItems":1,"maxItems":80}},"required":["id","title","minutes","card","intro","steps","example","check","quiz","sources"],"additionalProperties":false},"quiz":{"type":"object","properties":{"question":{"type":"string","minLength":1,"maxLength":1800},"options":{"type":"array","items":{"type":"string","minLength":1,"maxLength":2400},"minItems":2,"maxItems":12,"uniqueItems":true},"correct":{"type":"integer","minimum":0,"maximum":11},"explanation":{"type":"string","minLength":1,"maxLength":4000}},"required":["question","options","correct","explanation"],"additionalProperties":false},"term":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":80},"alias":{"type":"string","minLength":1,"maxLength":160},"definition":{"type":"string","minLength":1,"maxLength":2000},"lesson":{"type":"integer","minimum":1,"maximum":2147483647},"source":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"}},"required":["name","alias","definition","lesson","source"],"additionalProperties":false},"event":{"type":"object","properties":{"year":{"type":"integer","minimum":1,"maximum":9999},"title":{"type":"string","minLength":1,"maxLength":200},"summary":{"type":"string","minLength":1,"maxLength":1600},"lesson":{"type":"integer","minimum":1,"maximum":2147483647},"source":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"}},"required":["year","title","summary","lesson","source"],"additionalProperties":false},"skill":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":160},"tag":{"type":"string","minLength":1,"maxLength":60},"summary":{"type":"string","minLength":1,"maxLength":1800},"trial":{"type":"string","minLength":1,"maxLength":4096},"permissions":{"type":"string","minLength":1,"maxLength":4096},"lesson":{"type":"integer","minimum":1,"maximum":2147483647},"rights":{"type":"string","minLength":1,"maxLength":4096},"repo":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"source":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"license":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"relatedSources":{"type":"array","items":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"minItems":0,"maxItems":20}},"required":["name","tag","summary","trial","permissions","lesson","rights","repo","source","license"],"additionalProperties":false},"project":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":2048},"files":{"type":"array","items":{"type":"object","properties":{"name":{"type":"string","minLength":1,"maxLength":96,"pattern":"^[a-zA-Z0-9_-][a-zA-Z0-9._-]*[.](mjs|js|ts|py|md|txt|json|csv)$"},"content":{"type":"string","minLength":1,"maxLength":512000}},"required":["name","content"],"additionalProperties":false},"minItems":1,"maxItems":40}},"required":["name","description","files"],"additionalProperties":false},"reference":{"type":"object","properties":{"title":{"type":"string","minLength":1,"maxLength":480},"url":{"type":"string","minLength":1,"maxLength":2048,"pattern":"^https://\\S+$"}},"required":["title","url"],"additionalProperties":false},"exercise":{"oneOf":[{"type":"object","properties":{"type":{"const":"choice"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"choices":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string","minLength":1,"maxLength":360},"value":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"},"reply":{"type":"string","minLength":1,"maxLength":1800}},"required":["label","reply"],"additionalProperties":false},"minItems":1,"maxItems":25}},"required":["type","title","choices"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"timeline"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200}},"required":["type","title"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"probability"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"labels":{"type":"array","items":{"type":"string","minLength":1,"maxLength":120},"minItems":1,"maxItems":25},"scenarios":{"type":"array","items":{"type":"object","properties":{"label":{"type":"string","minLength":1,"maxLength":180},"percent":{"type":"array","items":{"type":"integer","minimum":0,"maximum":100},"minItems":1,"maxItems":25}},"required":["label","percent"],"additionalProperties":false},"minItems":1,"maxItems":15000}},"required":["type","title","labels","scenarios"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"prompt"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"defaults":{"type":"array","items":{"type":"string","minLength":1,"maxLength":4096},"minItems":4,"maxItems":4}},"required":["type","title","defaults"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"score"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"description":{"type":"string","minLength":1,"maxLength":4096},"labels":{"type":"array","items":{"type":"string","minLength":1,"maxLength":100},"minItems":1,"maxItems":10}},"required":["type","title","description","labels"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"table"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"description":{"type":"string","minLength":1,"maxLength":4096},"labels":{"type":"array","items":{"type":"string","minLength":1,"maxLength":80},"minItems":3,"maxItems":3},"sample":{"type":"string","minLength":1,"maxLength":4096}},"required":["type","title","description","labels","sample"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"aside"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"description":{"type":"string","minLength":1,"maxLength":4096},"source":{"type":"string","minLength":1,"maxLength":64,"pattern":"^[a-zA-Z][a-zA-Z0-9_-]*$"}},"required":["type","title","description","source"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"sequence"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"description":{"type":"string","minLength":1,"maxLength":4096},"labels":{"type":"array","items":{"type":"string","minLength":1,"maxLength":120},"minItems":2,"maxItems":12},"order":{"type":"array","items":{"type":"integer","minimum":0,"maximum":11},"minItems":2,"maxItems":12,"uniqueItems":true},"success":{"type":"string","minLength":1,"maxLength":4096},"retry":{"type":"string","minLength":1,"maxLength":4096}},"required":["type","title","description","labels","order","success","retry"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"flow"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"defaults":{"type":"array","items":{"type":"string","minLength":1,"maxLength":120},"minItems":3,"maxItems":3},"missing":{"type":"boolean"}},"required":["type","title","defaults"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"skill"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"description":{"type":"string","minLength":1,"maxLength":4096}},"required":["type","title","description"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"skills"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200}},"required":["type","title"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"retrieval"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"sample":{"type":"string","minLength":1,"maxLength":120},"other":{"type":"string","minLength":1,"maxLength":120},"description":{"type":"string","minLength":1,"maxLength":4096},"reject":{"type":"array","items":{"type":"string","minLength":1,"maxLength":80},"minItems":1,"maxItems":15000},"passages":{"type":"array","items":{"type":"object","properties":{"keywords":{"type":"array","items":{"type":"string","minLength":1,"maxLength":80},"minItems":1,"maxItems":15000},"text":{"type":"string","minLength":1,"maxLength":4096}},"required":["keywords","text"],"additionalProperties":false},"minItems":1,"maxItems":15000}},"required":["type","title","sample","other","description","reject","passages"],"additionalProperties":false},{"type":"object","properties":{"type":{"const":"json"},"title":{"type":"string","minLength":1,"maxLength":220},"note":{"type":"string","minLength":1,"maxLength":200},"labels":{"type":"array","items":{"type":"string","minLength":1,"maxLength":80},"minItems":1,"maxItems":15000}},"required":["type","title","labels"],"additionalProperties":false}]}}}</script></head>
+<body class="starting">
+  <div id="loading" role="status">
+    <img src="assets/mark.svg" alt="">
+    <h1 id="loadTitle">星知 AI</h1>
+    <p id="loadStatus">正在读取课程</p>
+    <label id="pickPack" class="pickPack" hidden>选择课程 JSON<input id="localPack" type="file" accept=".json,application/json"></label>
+    <button id="retryLoad" hidden>重新载入</button>
+  </div>
+  <div class="shell" id="shell" inert>
+    <button id="veil" aria-label="收起导航" hidden></button>
+    <aside class="rail" id="rail" aria-label="侧边栏">
+      <button class="brand" data-home aria-label="星知 AI  ·  返回首页" title="返回首页"><img src="assets/mark.svg" alt="">星知 <span>AI</span><i data-i="back" data-s="14"></i></button>
+      <button id="fold" class="round mobile" aria-label="关闭导航" data-i="close"></button>
+      <nav aria-label="学习导航">
+        <button data-open="" aria-current="page"><i data-i="galaxy" data-s="22"></i>探索星图</button>
+        <button data-open="cards"><i data-i="cards"></i>知识卡牌</button>
+        <button data-open="route"><i data-i="route"></i>学习路线</button>
+        <button data-open="library"><i data-i="book"></i>知识库</button>
+        <button data-open="saved"><i data-i="mark"></i>我的收藏<span id="nSaved"></span></button>
+      </nav>
+      <nav aria-label="关于网站" class="secondary">
+        <button data-open="about"><i data-i="info"></i>网站介绍</button>
+        <button data-open="idea"><i data-i="light"></i>设计理念</button>
+        <button data-open="terms"><i data-i="file"></i>协议与隐私</button>
+        <button data-open="contact"><i data-i="mail"></i>合作联系</button>
+      </nav>
+      <button class="pilot" data-open="progress">
+        <img src="assets/mark.svg" alt="">
+        <span><b id="rank">新手探索者</b><small>学习进度 <em id="percent">0%</em></small></span>
+        <i data-i="next" data-s="15"></i><span class="bar"><span id="meter"></span></span>
+      </button>
+    </aside>
+    <main id="sky" aria-label="知识星图" tabindex="-1">
+      <div class="landscape" aria-hidden="true"></div>
+      <div class="backdrop" aria-hidden="true"></div>
+      <div id="plane" class="pending" aria-label="交互式 AI 知识星图">
+        <canvas id="orbit" aria-hidden="true"></canvas>
+        <canvas id="universe" aria-hidden="true"></canvas>
+        <div id="worlds"></div>
+      </div>
+      <canvas id="film" aria-hidden="true"></canvas>
+      <header class="tools">
+        <button class="wordmark" data-home aria-label="返回首页" title="返回首页"><img src="assets/mark.svg" alt="">星知 AI</button>
+        <nav class="atlasNav" aria-label="星图导航">
+          <button data-open="route">学习路线</button>
+          <button data-open="library">知识库</button>
+          <button data-open="saved">我的收藏</button>
+          <button data-open="progress">学习进度</button>
+        </nav>
+        <div class="instruments">
+          <button class="cardDoor" data-open="cards" title="知识卡牌" aria-label="知识卡牌"><i data-i="cards" data-s="20"></i><span>知识卡牌</span></button>
+          <button class="finder" data-open="search" aria-label="搜索知识点" title="搜索 (Ctrl + K)" data-i="search" data-s="20"></button>
+          <button id="motion" data-i="pause" data-s="17" aria-label="暂停星图动画" title="暂停星图动画"></button>
+          <button id="full" data-i="full" data-s="18" aria-label="全屏" title="全屏"></button>
+          <button class="launch" id="start"><span>开始学习</span></button>
+          <button id="menu" aria-label="展开导航" aria-controls="rail" aria-expanded="false" data-i="menu"></button>
+        </div>
+      </header>
+      <nav id="bands" hidden aria-label="切换星图组"></nav>
+      <div class="headline" aria-live="polite"><h1>知识星图</h1><p>从零开始，点亮你的 AI 知识星图</p></div>
+      <footer class="deck">
+        <div id="systems">
+          <button class="selector" id="selector" aria-expanded="false" aria-controls="choices"><i data-i="layers" data-s="18"></i><span>全部星系</span><i data-i="down" data-s="14"></i></button>
+          <div id="choices" hidden></div>
+        </div>
+        <div class="hint"><span class="sizes" aria-hidden="true"><i></i><i></i><i></i></span>星球越大，知识难度越高</div>
+        <div class="controls">
+          <div class="zoom"><button id="out" aria-label="缩小" title="缩小" data-i="minus" data-s="18"></button><output id="level" aria-label="缩放比例">100%</output><button id="in" aria-label="放大" title="放大" data-i="plus" data-s="18"></button></div>
+          <button class="round" id="center" title="重置星图" aria-label="重置星图" data-i="locate"></button>
+        </div>
+      </footer>
+      <div id="disclosure"><button data-open="terms">画面由 AI 辅助生成，课程由 AI 辅助编写</button><span id="filing"></span></div>
+    </main>
+  </div>
+  <section id="dawn" aria-labelledby="dawnTitle" tabindex="-1">
+    <header class="mast">
+      <button class="signature" data-open="about" aria-label="关于星知 AI"><img src="assets/mark.svg" alt=""><span>星知 <b>AI</b></span></button>
+      <nav id="dawnNav" aria-label="首页导航">
+        <button data-open="route">学习路线</button>
+        <button data-open="library">知识库</button>
+        <button data-open="saved">我的收藏</button>
+        <button data-open="about">关于星知</button>
+      </nav>
+      <div class="mastActions">
+        <button class="lookup" data-open="search" aria-label="搜索知识点" title="搜索知识点 (Ctrl + K)" data-i="search" data-s="20"></button>
+        <button id="begin"><span>开始学习</span></button>
+        <button id="dawnMenu" aria-controls="dawnNav" aria-label="展开首页导航" aria-expanded="false" data-i="menu"></button>
+      </div>
+    </header>
+    <div class="invitation">
+      <h1 id="dawnTitle">从零出发<br>探索 AI 宇宙</h1>
+      <p id="introCopy"></p>
+      <button id="enter" data-enter>进入星图<i data-i="arrow" data-s="19"></i></button>
+    </div>
+    <button id="closeup" aria-label="探索行星，进入知识星图" data-enter></button>
+    <button id="firstMoon" data-open="planet/1" aria-label="第 1 级"><span></span></button>
+    <button id="discover" data-enter><span>滚动探索</span><i data-i="down" data-s="19"></i></button>
+    <div class="colophon"><button data-open="terms" id="credit">画面由 AI 辅助生成</button><span id="dawnFiling"></span></div>
+    <button id="ambient" aria-label="暂停动画" title="暂停动画" data-i="pause" data-s="17"></button>
+  </section>
+  <template id="fontNotes">
+    <details class="fontNotes"><summary>字体与开源授权</summary>
+      <p>中文标题使用 Noto Sans SC，拉丁字母使用 Manrope。本站将 Google Fonts 提供的字体子集保存在本地，两套字体均按 SIL Open Font License 1.1 分发。</p>
+      <a href="assets/notosanssc-OFL.txt" download="Noto-Sans-SC-OFL.txt">下载 Noto Sans SC 授权原文</a>
+      <a href="assets/manrope-OFL.txt" download="Manrope-OFL.txt">下载 Manrope 授权原文</a>
+    </details>
+  </template>
+  <dialog id="reader" aria-labelledby="panelName">
+    <div class="panelHead">
+      <button class="iconBtn" id="prev" aria-label="返回" data-i="back"></button>
+      <h2 id="panelName"></h2>
+      <div id="panelTools"></div>
+      <button class="iconBtn" id="close" aria-label="关闭并返回星图" data-i="close"></button>
+    </div>
+    <div id="body" tabindex="-1"></div>
+    <div id="foot" hidden></div>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </dialog>
+  <div id="tip" role="status" aria-live="polite"></div>
+  <noscript>星知 AI 需要启用 JavaScript 才能显示交互星图和课程。</noscript>
+</body>
+</html>

@@ -1,0 +1,106 @@
+/* One continuous camera move from the occultation into the atlas. */
+#shell,#dawn{position:absolute;inset:0}
+#dawn{isolation:isolate;outline:none;overflow:hidden;touch-action:pan-x pinch-zoom;user-select:none}
+#dawn button{touch-action:pan-x pinch-zoom}
+#shell.travelling :is(.tools,.deck,#worlds,.backdrop),#shell.travelling+#dawn :is(.invitation,.mast,#discover,#ambient,.colophon){will-change:opacity,transform}
+#shell.travelling :is(.round,.selector,.zoom,.caption){backdrop-filter:none}
+#closeup{position:absolute;left:71%;top:49%;width:min(40vw,63vh);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);z-index:-1}
+#firstMoon{position:absolute;transform:translate(-50%,-50%);min-width:44px;min-height:44px;border-radius:50%;transition:none}
+#firstMoon.still:before{content:"";position:absolute;width:var(--moon-size);height:var(--moon-size);border-radius:50%;background:radial-gradient(circle at 33% 29%,#102548c9 45%,#233459c7 66%,#ffcfbb8f 81%);opacity:.42;filter:blur(.65px)}
+#firstMoon span{position:absolute;top:calc(100% + 7px);color:white;white-space:nowrap;font-size:13px;letter-spacing:.02em;opacity:0;transform:translateY(4px);transition:opacity .26s,transform .28s;pointer-events:none;text-shadow:0 2px 5px #142e55}
+#firstMoon:is(:hover,:focus-visible) span{opacity:1;transform:none}
+#firstMoon:focus-visible{outline:1px solid #e9f3ffb8;outline-offset:4px}
+@media(max-aspect-ratio:1/1){#firstMoon span{left:0;font-size:12px}}
+#closeup:focus-visible{outline-offset:9px;outline-color:#d5e7ff94}
+.mast,.tools{position:absolute;margin:auto;inset:max(2.6vh,16px,env(safe-area-inset-top)) var(--edge) auto;display:flex;align-items:center;z-index:5}
+.mast{left:9%;right:9%}
+.wordmark,.signature,.brand{gap:9px;font-weight:610;font-size:clamp(21px,1.62vw,30px);letter-spacing:-.035em;line-height:1.25;white-space:nowrap}
+.wordmark,.signature{margin-right:auto}
+.signature b{font-weight:inherit}
+:is(.wordmark,.signature,.brand) img{width:1.28em;transition:transform .57s var(--ease)}
+:is(.wordmark,.signature,.brand):hover img{transform:rotate(14deg)}
+#dawnNav,.atlasNav{display:flex;gap:clamp(25px,2.6vw,63px);align-items:center;justify-content:center}
+:is(#dawnNav,.atlasNav) button,.mastActions button,.instruments button{font-size:clamp(14px,1.04vw,19px);font-weight:460;color:#f5f8ff;height:44px;white-space:nowrap}
+:is(#dawnNav,.atlasNav) button{position:relative}
+:is(#dawnNav,.atlasNav) button:after{content:"";position:absolute;left:0;bottom:6px;width:100%;height:1px;background:currentColor;transition:transform .34s var(--ease);transform-origin:right;transform:scaleX(0)}
+:is(#dawnNav,.atlasNav) button:hover:after{transform:scaleX(1);transform-origin:left}
+.mastActions,.instruments{display:flex;align-items:center;gap:12px;margin-left:clamp(18px,2.55vw,58px)}
+.instruments{margin-left:2.2vw;gap:6px}
+.instruments button,.lookup,#dawnMenu{width:40px;border-radius:11px}
+.lookup:hover,#dawnMenu:hover,.instruments button:hover{background:#ffffff13}
+.mastActions #begin,.instruments .launch{width:auto;border-radius:11px;border:1px solid #eaf3ff75;padding:0 17px;background:#c2d9ff08;color:#fff}
+.instruments .launch{margin:0 7px}
+#begin:hover,.instruments .launch:hover{background:#ffffff24;border-color:#e4f5ff9e}
+#dawnMenu{display:none}
+.invitation{position:absolute;top:46%;left:12.1%;transform:translateY(-50%);color:#f6f7fb;pointer-events:none}
+#dawnTitle{font-size:clamp(42px,min(4.68vw,7.6vh),110px);line-height:1.16;letter-spacing:-.028em;font-weight:445;margin:0;font-synthesis:none}
+.invitation p{font-size:clamp(16px,min(1.25vw,2.03vh),26px);font-weight:400;margin:clamp(17px,2.7vh,36px) 0 clamp(24px,3.9vh,53px);line-height:1.63;letter-spacing:.005em;color:#e4ebf7}
+#enter{font-size:clamp(15px,1.13vw,21px);gap:1.1em;color:#13233e;font-weight:540;padding:0 1.17em;height:clamp(46px,5.55vh,61px);border-radius:11px;background:#f4f5f7;box-shadow:0 3px 12px #081a441c;transition:background .2s,transform .35s var(--ease);pointer-events:auto}
+#enter i{transition:transform .4s var(--ease)}
+#enter:hover{background:#fff;transform:translateY(-2px)}
+#enter:hover i{transform:translateX(4px)}
+#discover{position:absolute;bottom:max(5.1vh,calc(24px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);flex-direction:column;color:#f4f9ffbd;gap:1px;letter-spacing:.1em;font-size:12px;padding:10px 19px 0;white-space:nowrap}
+#discover i{animation:floatArrow 3.4s ease-in-out infinite}
+#dawn.paused #discover i{animation-play-state:paused}
+#discover:hover,.colophon button:hover{color:white}
+@keyframes floatArrow{0%,100%{transform:translateY(-2px);opacity:.7}50%{transform:translateY(4px);opacity:1}}
+.colophon,#ambient{position:absolute;bottom:max(3vh,calc(8px + env(safe-area-inset-bottom)));color:#d7e1f3bd}
+.colophon{left:var(--edge);font-size:11px;display:flex;align-items:center;gap:14px;min-height:38px}
+.colophon a{color:inherit;margin-right:10px}
+#ambient{right:var(--edge);width:38px;height:38px;border:1px solid #d9e5ff38;border-radius:50%}
+#ambient:hover{color:white;border-color:#dfebffa6}
+#dawn:not(.arrived) .invitation{animation:arise .95s var(--ease) both}
+@keyframes arise{from{opacity:0;translate:0 11px;filter:blur(4px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@media(max-width:1100px){.mast{left:6%;right:6%}.invitation{left:9.5%}.instruments{margin-left:1.4vw}.atlasNav{gap:22px}}
+@media(max-width:940px){.atlasNav{display:none}.invitation{left:8.5%}.instruments{gap:8px}}
+@media(max-width:820px){
+ .mast,.tools{left:5%;right:4%;top:max(14px,calc(env(safe-area-inset-top) + 6px))}
+ #dawnMenu{display:inline-flex}
+ #dawnNav{display:none;position:absolute;top:calc(100% + 9px);right:0;padding:10px 17px;width:180px;background:#102341ed;backdrop-filter:blur(18px);border:1px solid #bad6ff3b;border-radius:14px;box-shadow:0 14px 45px #040d2638}
+ #dawnNav.expanded{display:grid;gap:0}
+ #dawnNav button{height:44px;min-width:112px}
+ .mastActions,.instruments{gap:5px;margin-left:0}
+ .mastActions #begin,.instruments .launch{height:37px;font-size:13px;padding:0 12px}
+ .wordmark,.signature{font-size:20px}
+}
+@media(max-width:600px){
+ .mast,.tools{left:5%;right:3%;gap:2px}
+ .instruments #full{display:none}
+ .instruments .launch{margin:0 3px}
+ .instruments{gap:1px}
+ .wordmark,.signature{font-size:19px}
+ #discover{font-size:11px;bottom:max(6.1vh,calc(21px + env(safe-area-inset-bottom)))}
+ #ambient{width:35px;height:35px;bottom:max(1.8vh,env(safe-area-inset-bottom))}
+ .colophon{font-size:9px;min-height:34px;bottom:max(1.8vh,env(safe-area-inset-bottom))}
+ .hasFiling #dawnFiling{position:fixed;bottom:2px;left:0;width:100%;text-align:center}
+}
+@media(max-aspect-ratio:1/1){
+ .invitation{top:16%;width:100%;left:0;transform:none;text-align:center}
+ #dawnTitle{font-size:min(10.6vw,5.53vh);line-height:1.14}
+ .invitation p{font-size:clamp(14px,3.75vw,19px);margin:2.05vh 0 2.72vh;line-height:1.5}
+ #closeup{width:min(74vw,34vh);top:67%;left:53%}
+ #enter{height:43px;font-size:14px}
+}
+@media(max-height:690px){
+ .mast,.tools{top:max(10px,env(safe-area-inset-top))}
+ .mastActions #begin,.instruments .launch{height:36px}
+ .invitation p{font-size:14px;margin:1.7vh 0 2.6vh}
+ #enter{height:39px;font-size:14px}
+ #discover{bottom:4vh;gap:0}
+ #ambient,.colophon{bottom:1.7vh}
+}
+@media(max-height:690px) and (max-aspect-ratio:1/1){
+ .invitation{top:14.2%}#closeup{top:68.5%;width:min(72vw,32vh)}
+}
+@media(max-height:510px){
+ .invitation p{display:none}
+ .invitation{top:48%}
+ #dawnTitle{font-size:8.3vh}
+ #enter{margin-top:4.5vh;height:36px;font-size:13px}
+ .wordmark,.signature{font-size:17px}
+ #dawnNav.expanded{max-height:69vh;overflow:auto;touch-action:pan-y}
+ #discover{font-size:10px;bottom:2.2vh}
+ .colophon{font-size:9px}
+}
+@media(max-height:510px) and (max-aspect-ratio:1/1){.invitation{top:16%}#closeup{top:66%;width:34vh}}
+@media(max-width:360px){#discover{bottom:max(45px,calc(env(safe-area-inset-bottom) + 40px));padding-inline:7px}.mastActions #begin,.instruments .launch{font-size:12px;padding:0 10px}.wordmark,.signature{font-size:17px}.colophon{font-size:8px}.lookup,.instruments button{width:34px}}
