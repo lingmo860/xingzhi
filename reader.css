@@ -215,6 +215,29 @@
 .fontNotes summary{cursor:pointer;color:var(--ivory);font-size:15px;letter-spacing:1px}
 .fontNotes p,.fontNotes a{display:block;margin:11px 0;font-size:14px;line-height:1.85}
 .fontNotes p{color:var(--mid)}
+.policy{padding-bottom:10px}
+.policy .pageTitle{margin-bottom:15px}
+.policyOwner,.policyOwner a{font-size:14px;color:#9fc6ef}
+#reader .policyOwner{margin-top:8px}
+.policyNav{display:flex;gap:10px;flex-wrap:wrap;margin:19px 0}
+.policyNav button{color:#cce3ff;background:#6ca6ff0b;border:1px solid #97c8ff47;font-size:14px;padding:8px 15px;min-height:41px;border-radius:7px}
+.policyNav button:hover{background:#89b9ff24}
+.policyNote{padding:0 0 0 15px;border-left:2px solid #81bafa8c;color:#bcd3ed;font-size:14px}
+.policyPart{margin:31px 0;padding-top:23px;border-top:1px solid var(--rim)}
+.policyPart h4{scroll-margin-top:18px}
+.policyPart h4 span{font:500 13px var(--face);color:#87bcf5;letter-spacing:.12em}
+.policyList{margin:0;padding:0;list-style:none}
+.policyList li{margin-top:19px}
+.policyList h5{margin:0 0 5px;font-size:15px;font-weight:600;color:#d9e9fc}
+.policyList p{color:#b8c8df}
+.policyRefs{margin-top:23px}
+.policyRefs summary{color:#bddafb;cursor:pointer}
+.policyRefs[open] summary{margin-bottom:8px}
+@media(max-width:410px){
+  .policyNav{gap:6px}
+  .policyNav button{flex:1;padding:7px 2px;font-size:13px}
+  #reader .policy h3{font-size:clamp(22px,6.4vw,26px)}
+}
 /* In the reading room the same spheres are projected into the banner and lists. */
 .stereo>.orb,.stereo>.mini,.cover.stereo:after{display:none}
 .planetLead.stereo{min-height:210px}

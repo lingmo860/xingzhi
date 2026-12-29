@@ -47,6 +47,9 @@
 .colophon,#ambient{position:absolute;bottom:max(3vh,calc(8px + env(safe-area-inset-bottom)));color:#d7e1f3bd}
 .colophon{left:var(--edge);font-size:11px;display:flex;align-items:center;gap:14px;min-height:38px}
 .colophon a{color:inherit;margin-right:10px}
+#policyDoor{min-height:34px;color:#d0e2fa;font-size:12px;letter-spacing:.04em}
+#policyDoor:hover{text-decoration:underline;text-underline-offset:4px}
+@media(min-width:601px) and (max-width:680px){.colophon{gap:9px;font-size:9px}}
 #ambient{right:var(--edge);width:38px;height:38px;border:1px solid #d9e5ff38;border-radius:50%}
 #ambient:hover{color:white;border-color:#dfebffa6}
 #dawn:not(.arrived) .invitation{animation:arise .95s var(--ease) both}

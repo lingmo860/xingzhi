@@ -1,7 +1,7 @@
 'use strict';
 // The builder refreshes the cache version and allowlist from the actual web files.
 // BEGIN PRECACHE
-const VERSION = '669ba5bd098237e1fe1b';
+const VERSION = 'eae66eea730fec436c33';
 const FILES = [
   "assets/eclipse-tall.webp",
   "assets/eclipse.webp",
@@ -49,14 +49,18 @@ const base = self.registration.scope;
 const prefix = 'xingzhi-pwa:' + base + ':';
 const current = prefix + VERSION;
 const index = new URL('index.html', base).href;
-const urls = new Set(FILES.map(name => new URL(name, base).href));
+// Only build-owned version tokens may be stored. Never key on visitor input.
+const files = new Map(FILES.map(name => {
+  const url = new URL(name, base).href;
+  return [url, /\.(?:js|css)$/.test(name) ? url + '?v=' + VERSION : url];
+}));
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(current);
     // Commit the whole release in a single batch. A failed install leaves the
     // previous offline version active. Never cache a redirected sign-in page.
-    await cache.addAll([...urls].map(url => new Request(url, {
+    await cache.addAll([...files.values()].map(url => new Request(url, {
       cache: 'reload', credentials: 'omit', redirect: 'error'
     })));
   })());
@@ -100,10 +104,10 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || !url.href.startsWith(base)) return;
   url.hash = '';
   url.search = '';
-  const key = url.href === base ? index : url.href;
-  if (!urls.has(key)) return;
+  const key = files.get(url.href === base ? index : url.href);
+  if (!key) return;
   if (request.mode === 'navigate' && key !== index) return;
   // JSON and code are network-first so editors can replace courses independently.
-  // Hash routes share index.html. Queries never become cache keys.
+  // Hash routes share index.html. User queries never become cache keys.
   event.respondWith(respond(event, key, /\.(png|svg|webp|woff2|txt)$/.test(url.pathname)));
 });

@@ -235,31 +235,76 @@ function ideaPage(){
 }
 const mailOK=/^[^\s@<>?]+@[^\s@<>?]+\.[^\s@<>?]+$/.test(SITE.email);
 function termsPage(){
-  return heading('TERMS & PRIVACY','网站协议与隐私说明','协议更新日 '+esc(SITE.termsUpdated)+'　·　'+(SITE.owner?'网站署名 '+esc(SITE.owner):'个人项目预览版'))+
-    info('使用范围','本站是中文 AI 学习资料索引和教学示例，提供静态内容与本地模拟。不会在线代你调用大模型、运行外部脚本、发送通知或替你开通付费服务。示例代码须自行审阅后在隔离的练习环境运行。')+
-    info('内容与署名','画面由 AI 辅助生成。行星、星云、卫星轨道、卡牌雕塑和取景框均由本站代码绘制，静态备用图由同一程序渲染。课程、代码与练习由 AI 辅助编写与整理。资料归原权利人所有，商标与产品名称用于识别来源，未表示赞助或合作关系。引用来源不等于取得转载、改编或商业利用许可。使用第三方代码、模型、数据集与素材前应分别核实授权。')+
+  const official=location.origin===SITE.origin;
+  const services=['cloudflare','cookies','nel','pages','github','mail'];
+  const refs=Object.entries(SITE.policyReferences);
+  const sourceLinks=group=>refs.filter(([key])=>services.includes(key)===group).map(([, [title,url]])=>ext(url,title)).join('');
+  const hosting=official?SITE.hostNotice:location.protocol==='file:'?
+    '你打开的是离线文件。阅读内嵌内容无需连接官网。下文的托管和网络说明适用于访问星知 AI 官网时。':
+    '此地址并非星知 AI 官网。以下托管和网络说明仅适用于 xingzhi.mushiapp.cn，其他部署的访问记录由相应服务方处理。';
+  const operator='运营与联系　'+esc(SITE.owner)+(mailOK?' · <a href="mailto:'+esc(SITE.email)+'">'+esc(SITE.email)+'</a>':'');
+  const block=(id,num,title,body)=>'<section class="policyPart" aria-labelledby="'+id+'"><h4 id="'+id+'" tabindex="-1"><span>'+num+'</span>'+title+'</h4>'+body+'</section>';
+  const item=(title,text)=>'<li><h5>'+title+'</h5><p>'+text+'</p></li>';
+  const list=(...entries)=>'<ul class="policyList">'+entries.join('')+'</ul>';
+  const jump=(id,label)=>'<button data-policy-jump="'+id+'" aria-controls="'+id+'">'+label+'</button>';
+  const topic=(n,label)=>'<button class="soft" data-inquiry="'+n+'">'+label+icon('next',16)+'</button>';
+  return '<article class="policy">'+
+    heading('TERMS & PRIVACY','网站协议与隐私政策','协议更新日 '+esc(SITE.termsUpdated)+' · 当日生效')+
+    '<p class="policyHost">'+esc(hosting)+'</p><p class="policyOwner">'+operator+'</p>'+
+    '<nav class="policyNav" aria-label="协议章节">'+jump('policyData','隐私政策')+jump('policyRights','行使权利')+jump('policyUse','使用协议')+'</nav>'+
+    '<p class="policyNote">本次更新说明了官网访问记录、离线缓存和来信处理方式。无需注册即可免费学习。站点不会把你的学习进度、搜索词或答案上传到服务器。</p>'+
+    block('policyData','01','隐私政策 · 信息处理清单',
+      list(
+        item('学习进度与收藏','为方便下次继续学习，本浏览器按课程包在本机保存已完成、已收藏及最近阅读的课号，直到你清除或浏览器移除。禁用本地存储仍可阅读，进度可能在刷新后丢失。试读自选课程包时，进度只在当前页面有效。'),
+        item('搜索、练习与浏览历史','选入的课程文件、搜索词、练习和答题在本页处理。浏览器历史可能保留课程位置、所选领域、卡牌正反面和自测选项，用于前进和后退。可在浏览器中另行清除历史。请勿在网址参数、练习或试读文件中放入私密资料。'),
+        item('离线阅读与清除','支持离线功能的浏览器首次联网访问官网时会自动缓存页面、代码、字体、图片和课程，无需先安装。缓存可保留到版本替换、浏览器回收或你清除站点数据。清除站点数据会一并丢失本机进度，建议先导出。下载的文件和剪贴板内容需自行管理。')
+      )+
+      '<div class="dataButtons">'+link('progress','导出或清除学习记录')+'</div>'+
+      list(
+        item('Cloudflare · 访问与防护','访问官网时，请求先经过 Cloudflare, Inc.。为传送文件、加速和拦截异常流量，它会处理 IP 地址、访问时间、请求路径和参数、浏览器及网络信息。支持网络错误报告的浏览器还可能向它发送连接故障信息，用于排查网络问题。'),
+        item('GitHub Pages · 网站托管','需要从源站获取文件时，Cloudflare 将请求转发给 GitHub。GitHub, Inc. 或 GitHub B.V.为交付页面和维护安全处理请求信息。GitHub Pages 会为安全目的记录访问 IP 地址。'),
+        item('安全验证与统计','星知不设置广告 Cookie，不出售学习记录，不做个性化广告推荐。Cloudflare 在安全验证或限流时可能设置必要的 Cookie，期限随类型而异。可在浏览器中查看、限制或删除，禁用后可能需要重新验证。站点的安全策略限制外部统计脚本运行，服务商仍可能生成访问统计。'),
+        item('处理地点与保存期限','上述网络请求可能在美国等中国境外地区处理。两家服务商根据服务和安全需要、争议处理及法定要求确定保存期限，具体期限因记录类型而异。可通过下方服务商声明中的联系渠道了解详情或行使权利。涉及本站的请求也可直接联系本站。'),
+        item('联系草稿与邮件','草稿在本页编辑，站内切换到其他页面时清空。复制或下载由你操作。打开邮件应用会将内容交给所选客户端，客户端可能保存或同步草稿。确认发送后，你的邮件服务商和网易 163 邮箱会处理收发地址、时间、正文及附件以投递和存储邮件。'),
+        item('收到来信后','本站仅使用必要信息核实、处理并回复你提出的合作、纠错、投诉或权利请求。事情办结且无需继续跟进时，删除来信或将其匿名化。如因法定要求或争议处理确需保留，只保留必要部分，到期或争议解决后清理。邮件服务商的留存另受其政策约束。')
+      )+
+      '<details class="policyRefs" open><summary>服务商政策与联系方式</summary>'+
+      sourceLinks(true)+'</details>')+
+    block('policyRights','02','你的选择与权利',
+      list(
+        item('管理本机记录','你可在「学习进度」查看、导出或清除当前课程包的学习记录。此操作不清除浏览历史、离线资源或已发送的邮件。本站没有账号，无需注销。'),
+        item('权利请求与投诉','通过下方按钮填写草稿，或直接发邮件说明涉及的功能、大致时间与诉求。可申请解释、查阅、复制、更正、补充、删除、限制或拒绝处理，在符合法定条件时请求转移信息，也可投诉、举报。本站只核验处理所需的最少信息，及时回复结果或说明不能办理的原因。你还可向主管部门投诉或依法寻求司法救济。'),
+        item('处理依据与撤回','为提供你请求的服务和履行法定义务，在适用法律允许的必要范围内处理信息。对依法需要同意或单独同意的事项，应事先取得相应同意。你可随时通过邮件撤回同意，撤回不影响此前依法进行的处理。不发邮件也能正常学习。'),
+        item('未成年人','请未成年人在监护人指导下使用。未满 14 周岁请勿自行提交个人信息，确需联系请由监护人代办。如误发儿童信息，监护人可要求核查、删除。请勿提交证件照片、密码、密钥或医疗健康等敏感信息。')
+      )+
+      '<div class="dataButtons">'+topic(3,'提出隐私请求')+link('contact','合作与反馈')+'</div>')+
+    block('policyUse','03','网站使用协议',
+      list(
+        item('学习与实操','星知提供 AI 学习资料、静态示例和本机模拟，不代你调用模型、执行下载的代码或开通付费服务。教程可能因软件更新而变化。请核对官方信息，在隔离环境审阅并运行示例。请勿利用本站侵权、实施违法行为或损害他人权益。'),
+        item('外部网站与费用','点击资料链接会访问第三方网站，对方会收到访问请求，并按其规则处理信息。使用外部软件、模型或服务前，请核对地区、年龄、权限、隐私和收费条件。'),
+        item('内容与授权','画面由 AI 辅助生成，星球、轨道、星云和卡牌由本站代码绘制。课程、代码与练习由 AI 辅助编写和整理。资料权利归各权利人，产品名称用于识别来源，不表示赞助或合作。可依法学习、引用和分享本站链接。公开源码或标注出处本身不授予转载、改编或商用许可，请分别核对素材、代码和模型的授权。'),
+        item('纠错与侵权通知','请提供具体链接、位置、问题和希望采取的措施。正式侵权通知还需必要的真实身份与联系方式、权利归属和初步侵权证据。请遮盖无关信息，先通过邮箱商定敏感材料的安全提交方式。核查后会依法更正、移除、断开链接或说明处理结果。'),
+        item('变更与责任','本页标注更新和生效日期。重要变化会在生效前显著提示，依法需要重新取得同意时另行征求。离线版本可能较旧，请联网查看最新说明。本协议不排除或限制法律规定的用户权利和本站应承担的责任。')
+      )+
+      '<div class="dataButtons">'+topic(1,'资料纠错')+topic(2,'版权反馈')+'</div>')+
     $('fontNotes').innerHTML+
-    info('准确性与责任','教程按所列日期的资料编写，界面、价格、可用地区与权限可能变化。请先核对官方条款，未成年人在监护人指导下使用外部服务。不得利用本站实施违法、侵权或危害他人的行为。法律规定不得排除的责任与用户权利不受影响。')+
-    info('浏览器中的数据','按课程包编号在本机保存已完成课程编号、收藏编号和最后阅读的课程编号，用于恢复进度。仅在本浏览器、本来源下读取，保留到你主动清除或浏览器移除数据。浏览器禁用存储时仅在页面内暂存。可在「学习进度」导出记录或一键清除。')+
-    info('输入与网络','星图和卡牌的当前选项会保留在本页的浏览历史中。试读的课程文件、站内搜索、答题和练习在浏览器中处理。站点代码不发送这些输入，不设账号、分析追踪器或广告 Cookie。请勿填写敏感信息。打开第三方链接后，对方将按其规则处理访问数据。使用邮件客户端发信时，由你决定是否发送。')+
-    info('部署与联系',SITE.hostNotice?esc(SITE.hostNotice):'当前为本地预览。公开托管后服务器或 CDN 可能处理 IP 地址和访问日志，具体用途、保存期限、服务商和联系方式需在上线前据实披露。')+
-    info('更正、投诉与权利请求','如需反馈错误、申请更正个人信息或提交侵权通知，请列出具体课程、链接和依据，说明你希望采取的措施。只提供必要信息，避免在首封邮件中附带敏感证件。'+(mailOK?'联系邮箱为 '+esc(SITE.email)+'。':'本地版尚未配置公开邮箱。'))+
-    '<div class="dataButtons">'+link('progress','管理本机数据')+link('contact','合作与反馈')+'</div>'+
-    '<section class="sourceBlock"><h4>相关规定与授权参考</h4>'+Object.values(SITE.policyReferences).map(([title,url])=>ext(url,title)).join('')+'</section>';
+    '<section class="sourceBlock"><h4>相关规定与授权参考</h4>'+sourceLinks(false)+'</section></article>';
 }
 function contactPage(){
   return heading('CONTACT','合作与反馈','欢迎推荐优质教程，提出来源更正，或说明希望合作的主题。')+
     (mailOK?'<div class="externalCard"><strong>'+esc(SITE.owner)+'</strong><a href="mailto:'+esc(SITE.email)+'">'+icon('mail',18)+' '+esc(SITE.email)+'</a></div>':flag('预览版尚未开放收件。你可以生成并保存草稿，本站不会代为提交。','mail'))+
+    flag('草稿在本页编辑。点「打开邮件应用」后，邮件客户端会收到草稿并可能自动保存。确认发送后，沐拾将通过网易 163 邮箱收信。')+
+    '<button class="textBtn" data-open="terms">查看协议与隐私政策</button>'+
     subhead('选择联系主题')+'<div class="chips">'+['内容合作','资料纠错','版权反馈','隐私请求'].map((t,i)=>'<button class="chip" data-contact="'+i+'" aria-pressed="'+(i===0)+'">'+t+'</button>').join('')+'</div>'+
     '<label class="field">联系草稿<textarea id="draft" rows="7" maxlength="1600">'+esc(drafts[0])+'</textarea></label>'+
     '<div class="dataButtons"><button class="soft" data-copy="draft">'+icon('copy',16)+'复制草稿</button><button class="soft" data-download-draft>'+icon('save',16)+'保存文本</button>'+
     (mailOK?'<button class="primary" data-send>打开邮件应用'+icon('link',15)+'</button>':'')+'</div>'+
-    info('信息提示','草稿只在当前页面中编辑，离开前请复制或保存。更换主题会切换草稿。请使用方便公开交流的资料，避免附带密钥、身份证件、未公开文档等敏感信息。');
+    info('信息提示','离开前请复制或保存，切换主题可暂留草稿。只提供处理所需的资料，避免附上密钥、证件照片或私密文档。未满 14 周岁请由监护人代为联系。');
 }
 const draftTemplates=[
   '主题：星知 AI 内容合作\n\n拟合作的主题：\n适合的读者：\n可以提供的资料与授权说明：\n可公开查看的作品链接：',
   '主题：资料纠错\n\n涉及的课程与段落：\n问题描述：\n建议修改及依据链接：',
-  '主题：版权反馈\n\n涉及的页面、课程及位置：\n原作品及权利说明：\n公开的证明链接：\n希望采取的措施：',
+  '主题：版权反馈\n\n涉及的页面、课程及位置：\n原作品及权利说明：\n初步证据或证明链接：\n正式通知人的姓名或名称及联系方式（请勿附证件照片）：\n希望采取的措施：',
   '主题：隐私请求\n\n涉及的功能及时间：\n请求内容：\n希望的回复方式：'
 ];
 let drafts=[...draftTemplates];
@@ -433,7 +478,7 @@ function complete(id){
 }
 function siteFiling(){
   if(SITE.owner){
-    $('disclosure').querySelector('button').textContent=SITE.owner+'　·　星图与课程由 AI 辅助创作';
+    $('disclosure').querySelector('button').textContent=SITE.owner+' · 星图与课程由 AI 辅助创作 · 协议与隐私';
     $('credit').textContent=SITE.owner+'　·　画面由 AI 辅助生成';
   }
   const tags=[];
@@ -464,6 +509,15 @@ function startApp(catalog,preview){
     const b=ev.target.closest('button');
     if(!b||b.disabled)return;
     const d=b.dataset;
+    if('policyJump' in d){
+      const target=$(d.policyJump);
+      target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return;
+    }
+    if('inquiry' in d){
+      openPage('contact');
+      content.querySelector('[data-contact="'+d.inquiry+'"]').click();
+      return;
+    }
     if('choose' in d){const url=new URL(location.href);url.hash='';url.searchParams.set('choose','');location.assign(url);return}
     if('home' in d){if(drawerOpen)navDrawer(false);journey.show(false);return}
     if('courseCard' in d){
@@ -491,7 +545,7 @@ function startApp(catalog,preview){
     if('export' in d)exportStudy();
     if('reset' in d){
       $('confirm').hidden=false;
-      $('confirm').innerHTML='<p>将清除本浏览器中的进度、收藏与最近阅读记录。此操作无法撤销。</p><button class="soft" data-cancel>保留记录</button> <button class="danger soft" data-clear>确认清除</button>';
+      $('confirm').innerHTML='<p>将清除当前课程包的进度、收藏与最近阅读记录。此操作无法撤销，不会删除离线资源和浏览历史。</p><button class="soft" data-cancel>保留记录</button> <button class="danger soft" data-clear>确认清除</button>';
       $('confirm').scrollIntoView({block:'nearest'});
     }
     if('cancel' in d)$('confirm').hidden=true;
